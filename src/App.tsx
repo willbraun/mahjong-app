@@ -406,6 +406,11 @@ export default function App() {
                       Mahjong!
                     </button>
                   )}
+                  {!callOpts.mahjong && callOpts.exposures.length === 0 && (
+                    <button className="btn" onClick={() => setToast('You can’t call this tile: you don’t hold a matching tile to expose.')}>
+                      Call
+                    </button>
+                  )}
                   {callOpts.exposures.map((o) => (
                     <button
                       key={o.size}

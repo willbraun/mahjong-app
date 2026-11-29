@@ -295,10 +295,6 @@ function startCalling(s: GameState, from: number, tile: Tile) {
     from,
     decisions: s.players.map((p, i) => (i === from || p.dead || tile.kind === JOKER ? 'pass' : null)),
   };
-  if (s.pending.decisions[HUMAN] === null) {
-    const opts = humanCallOptions(s);
-    if (!opts.mahjong && opts.exposures.length === 0) s.pending.decisions[HUMAN] = 'pass';
-  }
   s.turnPhase = 'calling';
   s.lastDrawnId = null;
   log(s, `${s.players[from].name} discarded ${kindName(tile.kind)}.`);

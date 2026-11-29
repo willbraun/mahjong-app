@@ -6,7 +6,7 @@ A browser game of American Mahjong against three computer opponents, built with 
 
 - Full 152-tile set with jokers and flowers, and East (the dealer) starts with 14 tiles.
 - The full Charleston: the first pass, an optional second pass with a stop vote, blind passes, and the courtesy pass.
-- Calling discards for pung, kong, quint or Mahjong, with priority rules. You can call any discard you hold a matching tile for, not only the ones the computer would.
+- Calling discards for pung, kong, quint or Mahjong, with priority rules. You are prompted on every discard (Call or Pass) and decide manually; you can call any discard you hold a matching tile for, not only the ones the computer would.
 - Joker exchange from any exposure, dead hand detection, and wall games.
 - Scoring and payouts: the discarder pays double, self-picks pay double, and jokerless hands score double.
 - An original, NMJL-style practice card. It is not the official NMJL card, which is copyrighted.

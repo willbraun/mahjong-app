@@ -102,8 +102,8 @@ export function RulesView() {
         <li>On your turn you draw a tile automatically, then tap a tile and press <b>Discard</b> (or double-click it).</li>
         <li>
           <b>Calling</b>: when someone discards, you can take it to expose a <b>pung</b> (3), <b>kong</b> (4) or <b>quint</b> (5) using matching tiles or jokers from
-          your hand. You then discard, and play continues to your right. Singles and pairs can only be called to win. You are asked about every discard you hold
-          a matching tile for, whether or not it helps your hand.
+          your hand. You then discard, and play continues to your right. Singles and pairs can only be called to win. You decide for yourself: every discard gets a
+          <b> Call</b> prompt with a <b>Pass</b> button, whether or not the tile helps your hand.
         </li>
         <li>If more than one player wants a discard, a call for Mahjong wins. Otherwise the player next in turn order gets it.</li>
         <li>Concealed (C) hands can't have exposures, but you can still call the final tile for Mahjong.</li>

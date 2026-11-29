@@ -236,4 +236,19 @@ describe('game', () => {
     s.pending = { tile: { id: 8891, kind: 'B1' }, from: 1, decisions: [null, 'pass', 'pass', 'pass'] };
     expect(humanCallOptions(s).exposures).toEqual([]);
   });
+
+  it('waits for the human to decide on every non-joker discard, even with nothing to call', () => {
+    let s = newGame(11);
+    while (s.phase === 'charleston') s = playHumanTurnSimply(s);
+    s = structuredClone(s);
+    s.players[HUMAN].hand = tiles('C2', 'C4', 'C6', 'C8', 'D1', 'D3', 'D5', 'D7', 'D9', 'E', 'W', 'N', 'S');
+    s.turn = 1;
+    s.turnPhase = 'discard';
+    s.players[1].hand = tiles('B1', 'C2', 'C4', 'C6', 'C8', 'D1', 'D3', 'D5', 'D7', 'D9', 'E', 'W', 'N', 'S');
+    s.players[1].exposures = [];
+    const after = autoStep(s);
+    expect(after.turnPhase).toBe('calling');
+    expect(after.pending!.decisions[HUMAN]).toBeNull();
+    expect(needsAuto(after)).toBe(false);
+  });
 });
