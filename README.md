@@ -20,16 +20,6 @@ A browser game of American Mahjong against three computer opponents, built with 
   - Automatic save and resume using localStorage.
   - Sound effects and animations you can turn off.
 
-## Scripts
-
-```sh
-npm install
-npm run dev     # start the dev server
-npm test        # engine unit tests (Vitest)
-npm run build   # type-check and build for production
-npm run lint    # oxlint
-```
-
 ## Structure
 
 - `src/engine/`: the game engine, with no React dependencies.
