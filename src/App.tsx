@@ -128,6 +128,7 @@ export default function App() {
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [stats, setStats] = useState(loadStats);
   const [toast, setToast] = useState<string | null>(null);
+  const [paused, setPaused] = useState(false);
   const [ui, setUi] = useState<UiState>(() => loadUi(game));
   const prev = useRef<GameState | null>(null);
 
@@ -177,14 +178,20 @@ export default function App() {
     });
   }, []);
 
-  // Drive bots and automatic steps with a short delay so play is followable. Paused while a dialog is open.
+  // Drive bots and automatic steps with a short delay so play is followable. Paused while a dialog is open or the player pressed Pause.
   useEffect(() => {
-    if (!game || !started || modal || !needsAuto(game)) return;
+    if (!game || !started || modal || paused || !needsAuto(game)) return;
     let ms = game.turnPhase === 'draw' ? 350 : game.turnPhase === 'calling' ? (game.pending?.from === HUMAN ? 1200 : 700) : 750;
     if (game.players[HUMAN].dead) ms *= 0.4;
     const t = setTimeout(() => setGame((g) => (g && needsAuto(g) ? autoStep(g) : g)), ms * SPEED[settings.botSpeed]);
     return () => clearTimeout(t);
-  }, [game, started, modal, settings.botSpeed]);
+  }, [game, started, modal, paused, settings.botSpeed]);
+
+  // Pausing is only for watching the other players, so it ends when play comes around to the human.
+  const humansTurn = !!game && game.phase === 'play' && game.turn === HUMAN && game.turnPhase !== 'calling';
+  useEffect(() => {
+    if (humansTurn) setPaused(false);
+  }, [humansTurn]);
 
   // Sounds and the result dialog are driven by state transitions.
   useEffect(() => {
@@ -224,6 +231,7 @@ export default function App() {
     prev.current = g;
     setGame(g);
     setStarted(true);
+    setPaused(false);
     setModal(null);
   };
 
@@ -284,6 +292,7 @@ export default function App() {
   else if (myDiscardTurn) status = canMahjong ? 'You have Mahjong! Declare it or discard.' : 'Your turn: choose a tile to discard.';
   else if (game.turnPhase === 'calling') status = `${game.players[game.pending!.from].name} discarded ${kindName(game.pending!.tile.kind)}.`;
   else status = `${game.players[game.turn].name}’s turn…`;
+  if (paused && game.phase === 'play' && needsAuto(game)) status += ' (paused)';
 
   return (
     <div className={`app ${settings.animations ? '' : 'no-anim'}`}>
@@ -416,6 +425,11 @@ export default function App() {
                     Pass
                   </button>
                 </>
+              )}
+              {game.phase === 'play' && (
+                <button className={`btn ${paused ? 'primary' : ''}`} disabled={humansTurn} onClick={() => setPaused((p) => !p)} title="Stop the bots so you can look over the discards">
+                  {paused ? '▶ Resume' : '⏸ Pause'}
+                </button>
               )}
               {myDiscardTurn && (
                 <>
