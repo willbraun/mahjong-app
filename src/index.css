@@ -258,6 +258,41 @@ button {
   padding: 10px 0 4px;
   min-height: 80px;
 }
+.tile-slot {
+  display: inline-flex;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.tile-slot.dragging {
+  opacity: 0.35;
+}
+.tile-slot.drop-before::before,
+.tile-slot.drop-after::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 4px;
+  border-radius: 2px;
+  background: #f4c430;
+  box-shadow: 0 0 6px #f4c430;
+}
+.tile-slot.drop-before::before {
+  left: -5px;
+}
+.tile-slot.drop-after::after {
+  right: -5px;
+}
+.tile-ghost {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  transform: translate(-50%, -60%) scale(1.08);
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45));
+}
 .status {
   margin: 6px 0;
   font-weight: 600;
@@ -461,6 +496,25 @@ button {
   outline: 1px dashed rgba(255, 255, 255, 0.5);
   border-radius: 4px;
   padding: 1px;
+}
+.target-note {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  color: #ffb4a8;
+}
+.target-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.target-head h2 {
+  margin: 0;
+  flex: 1;
+}
+.btn.small {
+  padding: 2px 8px;
+  font-size: 0.75rem;
 }
 .log-panel {
   flex: 1;
@@ -789,4 +843,15 @@ button {
     --w: calc((100vw - 60px) / 8);
     --h: calc((100vw - 60px) / 8 * 1.35);
   }
+}
+
+.card-list li.playing {
+  background: #fff3cf;
+  border-radius: 6px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+.card-list .play-btn {
+  font-size: 0.75rem;
+  padding: 2px 8px;
 }

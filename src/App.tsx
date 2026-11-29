@@ -22,8 +22,26 @@ import {
 import { JOKER, kindName } from './engine/tiles';
 import { TileView } from './components/Tile';
 import { Suggestions } from './components/Suggestions';
+import { TargetHand } from './components/TargetHand';
+import { HandRow } from './components/HandRow';
 import { CardView, Modal, ResultView, RulesView, SettingsView, StatsView } from './components/Modals';
-import { clearSave, EMPTY_STATS, loadGame, loadSettings, loadStats, recordResult, saveGame, saveSettings, saveStats, type Settings } from './storage';
+import {
+  clearSave,
+  EMPTY_STATS,
+  emptyUi,
+  gameKeyOf,
+  loadGame,
+  loadSettings,
+  loadStats,
+  loadUi,
+  recordResult,
+  saveGame,
+  saveSettings,
+  saveStats,
+  saveUi,
+  type Settings,
+  type UiState,
+} from './storage';
 import { setSoundEnabled, sfx } from './sound';
 
 type ModalName = 'card' | 'rules' | 'stats' | 'settings' | 'result' | null;
@@ -110,6 +128,7 @@ export default function App() {
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [stats, setStats] = useState(loadStats);
   const [toast, setToast] = useState<string | null>(null);
+  const [ui, setUi] = useState<UiState>(() => loadUi(game));
   const prev = useRef<GameState | null>(null);
 
   useEffect(() => setSoundEnabled(settings.sound), [settings.sound]);
@@ -117,6 +136,28 @@ export default function App() {
   useEffect(() => {
     if (game) saveGame(game);
   }, [game]);
+  useEffect(() => {
+    if (ui.gameKey) saveUi(ui);
+  }, [ui]);
+
+  // Hand order and the chosen target hand belong to one game; a new game starts fresh.
+  const gameKey = game ? gameKeyOf(game) : '';
+  const gameUi = ui.gameKey === gameKey ? ui : emptyUi(gameKey);
+  const updateUi = useCallback((patch: Partial<UiState>) => setUi((u) => ({ ...(u.gameKey === gameKey ? u : emptyUi(gameKey)), ...patch })), [gameKey]);
+  const myHand = game?.players[HUMAN].hand;
+  const orderedHand = useMemo(() => {
+    const hand = myHand ?? [];
+    if (gameUi.handOrder.length === 0) return hand;
+    const rank = new Map(gameUi.handOrder.map((id, i) => [id, i]));
+    const known = hand.filter((t) => rank.has(t.id)).sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
+    return [...known, ...hand.filter((t) => !rank.has(t.id))];
+  }, [myHand, gameUi.handOrder]);
+  // Keep newly received tiles where they landed instead of letting them re-sort among later arrivals.
+  useEffect(() => {
+    const ids = orderedHand.map((t) => t.id);
+    const order = gameUi.handOrder;
+    if (order.length > 0 && (ids.length !== order.length || ids.some((id, i) => id !== order[i]))) updateUi({ handOrder: ids });
+  }, [orderedHand, gameUi.handOrder, updateUi]);
 
   useEffect(() => {
     if (!toast) return;
@@ -310,10 +351,11 @@ export default function App() {
               {me.dead && <span className="badge dead-badge">Dead hand: {me.deadReason}</span>}
             </div>
             <ExposureRow exposures={me.exposures} highlightKinds={swapKinds} />
-            <div className="my-hand" role="group" aria-label="Your tiles">
-              {me.hand.map((t) => (
+            <HandRow
+              tiles={orderedHand}
+              onReorder={(ids) => updateUi({ handOrder: ids })}
+              renderTile={(t) => (
                 <TileView
-                  key={t.id}
                   kind={t.kind}
                   size="lg"
                   selected={selected.includes(t.id)}
@@ -322,8 +364,8 @@ export default function App() {
                   onClick={selecting || myDiscardTurn ? () => onTileClick(t.id) : undefined}
                   onDoubleClick={myDiscardTurn ? () => discard(t.id) : undefined}
                 />
-              ))}
-            </div>
+              )}
+            />
             <div className="status" role="status" aria-live="polite">
               {status}
             </div>
@@ -397,6 +439,9 @@ export default function App() {
                   ))}
                 </>
               )}
+              <button className="btn subtle" disabled={gameUi.handOrder.length === 0} onClick={() => updateUi({ handOrder: [] })} title="Sort your tiles by suit and number">
+                Sort tiles
+              </button>
               {game.undo && (
                 <button className="btn subtle" onClick={() => act(humanUndo)}>
                   ↶ Undo discard
@@ -417,6 +462,7 @@ export default function App() {
         </main>
 
         <aside className="sidebar">
+          {gameUi.targetHandId && <TargetHand player={me} handId={gameUi.targetHandId} onClear={() => updateUi({ targetHandId: null })} />}
           {settings.showSuggestions && (
             <section className="panel">
               <h2>Closest hands</h2>
@@ -438,7 +484,13 @@ export default function App() {
 
       {modal === 'card' && (
         <Modal title="The Card" onClose={() => setModal(null)} wide>
-          <CardView />
+          <CardView
+            targetHandId={gameUi.targetHandId}
+            onSelect={(id) => {
+              updateUi({ targetHandId: id });
+              if (id) setModal(null);
+            }}
+          />
         </Modal>
       )}
       {modal === 'rules' && (

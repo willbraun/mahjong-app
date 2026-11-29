@@ -154,3 +154,30 @@ export function explainVariant(v: Variant, concealed: Tile[], exposures: Exposur
 export function handById(id: string): HandDef | undefined {
   return CARD.find((h) => h.id === id);
 }
+
+export interface TargetEvaluation {
+  variant: Variant;
+  distance: number;
+  progress: GroupProgress[];
+  /** False when the player's exposures can no longer fit this hand. */
+  reachable: boolean;
+}
+
+/** Progress toward one specific card hand: its closest variant, or (if exposures rule it out) the closest ignoring exposures. */
+export function evaluateHand(handId: string, concealed: Tile[], exposures: ExposureShape[]): TargetEvaluation | null {
+  const variants = ALL_VARIANTS.filter((v) => v.hand.id === handId);
+  if (variants.length === 0) return null;
+  const a = analyze(concealed, exposures);
+  let best: { variant: Variant; distance: number } | null = null;
+  for (const v of variants) {
+    const d = distance(v, a);
+    if (Number.isFinite(d) && (!best || d < best.distance)) best = { variant: v, distance: d };
+  }
+  if (best) return { ...best, progress: explainVariant(best.variant, concealed, exposures), reachable: true };
+  const free = analyze(concealed, []);
+  for (const v of variants) {
+    const d = distance(v, free);
+    if (!best || d < best.distance) best = { variant: v, distance: d };
+  }
+  return { ...best!, progress: explainVariant(best!.variant, concealed, []), reachable: false };
+}

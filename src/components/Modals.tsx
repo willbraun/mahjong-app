@@ -28,7 +28,7 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   );
 }
 
-export function CardView() {
+export function CardView({ targetHandId, onSelect }: { targetHandId?: string | null; onSelect?: (id: string | null) => void }) {
   return (
     <div className="card-view">
       <p className="muted">
@@ -36,15 +36,21 @@ export function CardView() {
         <span className="sv-c">green</span> must each be a <em>different</em> suit (any suits you like). <b>0</b> = Soap (white dragon), <b>D</b> = the
         dragon matching that suit (Green–Bam, Red–Crak, Soap–Dot), <b>F</b> = Flower, <b>N E W S</b> = winds. <b>X</b> = may be exposed,{' '}
         <b>C</b> = concealed.
+        {onSelect && ' Press “Play this hand” to keep a hand in view for the whole game.'}
       </p>
       {CATEGORIES.map((cat) => (
         <section key={cat}>
           <h3>{cat}</h3>
           <ul className="card-list">
             {CARD.filter((h) => h.category === cat).map((h) => (
-              <li key={h.id}>
+              <li key={h.id} className={targetHandId === h.id ? 'playing' : undefined}>
                 <Pattern hand={h} />
                 {h.note && <span className="note">{h.note}</span>}
+                {onSelect && (
+                  <button className="btn small play-btn" onClick={() => onSelect(targetHandId === h.id ? null : h.id)}>
+                    {targetHandId === h.id ? 'Stop playing this hand' : 'Play this hand'}
+                  </button>
+                )}
                 <HandMeta hand={h} />
               </li>
             ))}
@@ -96,7 +102,8 @@ export function RulesView() {
         <li>On your turn you draw a tile automatically, then tap a tile and press <b>Discard</b> (or double-click it).</li>
         <li>
           <b>Calling</b>: when someone discards, you can take it to expose a <b>pung</b> (3), <b>kong</b> (4) or <b>quint</b> (5) using matching tiles or jokers from
-          your hand. You then discard, and play continues to your right. Singles and pairs can only be called to win.
+          your hand. You then discard, and play continues to your right. Singles and pairs can only be called to win. You are asked about every discard you hold
+          a matching tile for, whether or not it helps your hand.
         </li>
         <li>If more than one player wants a discard, a call for Mahjong wins. Otherwise the player next in turn order gets it.</li>
         <li>Concealed (C) hands can't have exposures, but you can still call the final tile for Mahjong.</li>
@@ -133,6 +140,13 @@ export function RulesView() {
       <ul>
         <li>
           <b>Suggestions</b> show the closest hands on the card and the tiles you still need (faded tiles are missing).
+        </li>
+        <li>
+          <b>Play this hand</b>: open the <b>Card</b> and press it beside a hand to keep that hand, with your progress, in the sidebar for the whole game, even
+          if your exposures rule it out.
+        </li>
+        <li>
+          <b>Rearranging</b>: drag your tiles (mouse or touch) to put them in any order, or press <b>Sort tiles</b>. With a tile focused, Alt + ← / → moves it.
         </li>
         <li>
           <b>Undo</b> takes back your last discard if nobody has claimed it and the next player hasn't discarded yet.

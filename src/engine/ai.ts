@@ -65,21 +65,6 @@ export function choosePass(p: Player, n: number): Tile[] {
   return out;
 }
 
-/** Whether exposing `size` of `tile.kind` (naturals first, then jokers) gets the player closer to a hand. */
-export function exposureHelps(p: Player, kind: string, size: number): boolean {
-  const exp = shapes(p);
-  const nat = p.hand.filter((t) => t.kind === kind).slice(0, size - 1);
-  const jk = p.hand.filter((t) => t.kind === JOKER).slice(0, size - 1 - nat.length);
-  if (nat.length + jk.length !== size - 1) return false;
-  const used = new Set([...nat, ...jk].map((t) => t.id));
-  const [before] = evaluate(p.hand, exp);
-  const [after] = evaluate(
-    p.hand.filter((t) => !used.has(t.id)),
-    [...exp, { kind, size }],
-  );
-  return after < before;
-}
-
 export function decideCall(p: Player, tile: Tile): Decision {
   if (p.dead || tile.kind === JOKER) return 'pass';
   const exp = shapes(p);

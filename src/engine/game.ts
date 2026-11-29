@@ -280,8 +280,6 @@ export function humanCallOptions(s: GameState): { mahjong: boolean; exposures: {
   if (naturals >= 1) {
     for (const size of [3, 4, 5]) {
       if (naturals + jokers < size - 1) continue;
-      // Only offer calls that use a natural pair or actually help, so stray jokers don't prompt on every discard.
-      if (naturals < 2 && !ai.exposureHelps(p, pend.tile.kind, size)) continue;
       const usedJokers = Math.max(0, size - 1 - naturals);
       const deadly = !exposuresViable([...shapes, { kind: pend.tile.kind, size }]);
       exposures.push({ size, jokers: usedJokers, deadly });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_VARIANTS, CARD, expandHand, handTileCount } from './card';
-import { exposuresViable, findMahjong, rankHands } from './matcher';
+import { evaluateHand, exposuresViable, findMahjong, rankHands } from './matcher';
 import { buildTileSet, type Tile } from './tiles';
 import * as ai from './ai';
 import {
@@ -32,6 +32,16 @@ describe('card', () => {
       expect(handTileCount(h), h.id).toBe(14);
       expect(expandHand(h).length, h.id).toBeGreaterThan(0);
     }
+  });
+
+  it('evaluates a chosen hand even when exposures rule it out', () => {
+    const hand = CARD.find((h) => !h.concealed)!;
+    const ok = evaluateHand(hand.id, tiles('B1', 'B2'), []);
+    expect(ok!.reachable).toBe(true);
+    const blocked = evaluateHand(hand.id, tiles('B1', 'B2'), [{ kind: 'F', size: 5 }]);
+    expect(blocked!.reachable).toBe(false);
+    expect(blocked!.progress.length).toBeGreaterThan(0);
+    expect(evaluateHand('nope', [], [])).toBeNull();
   });
 
   it('expands suit permutations and number shifts', () => {
@@ -201,5 +211,29 @@ describe('game', () => {
     const undone = humanUndo(discarded);
     expect(undone.players[HUMAN].hand).toHaveLength(14);
     expect(undone.turnPhase).toBe('discard');
+  });
+
+  it('lets the human call any discard they hold a matching tile for, even when the AI would pass', () => {
+    let s = newGame(11);
+    while (s.phase === 'charleston') s = playHumanTurnSimply(s);
+    s = structuredClone(s);
+    s.players[HUMAN].hand = tiles('B1', 'J', 'C2', 'C4', 'C6', 'C8', 'D1', 'D3', 'D5', 'D7', 'D9', 'E', 'W');
+    s.turn = 1;
+    s.turnPhase = 'calling';
+    s.pending = { tile: { id: 8888, kind: 'B1' }, from: 1, decisions: [null, 'pass', 'pass', 'pass'] };
+    const sizes = humanCallOptions(s).exposures.map((o) => o.size);
+    expect(sizes).toEqual([3]);
+    expect(humanCallOptions(s).exposures[0].jokers).toBe(1);
+
+    // No matching tile: nothing to call, and a joker discard is never callable.
+    s.pending = { tile: { id: 8889, kind: 'S' }, from: 1, decisions: [null, 'pass', 'pass', 'pass'] };
+    expect(humanCallOptions(s).exposures).toEqual([]);
+    s.pending = { tile: { id: 8890, kind: 'J' }, from: 1, decisions: [null, 'pass', 'pass', 'pass'] };
+    expect(humanCallOptions(s).exposures).toEqual([]);
+
+    // A single natural with no jokers cannot call.
+    s.players[HUMAN].hand = s.players[HUMAN].hand.filter((t) => t.kind !== 'J');
+    s.pending = { tile: { id: 8891, kind: 'B1' }, from: 1, decisions: [null, 'pass', 'pass', 'pass'] };
+    expect(humanCallOptions(s).exposures).toEqual([]);
   });
 });

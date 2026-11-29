@@ -5,6 +5,7 @@ import { CARD } from './engine/card';
 const SAVE_KEY = 'mahjong.save.v1';
 const STATS_KEY = 'mahjong.stats.v1';
 const SETTINGS_KEY = 'mahjong.settings.v1';
+const UI_KEY = 'mahjong.ui.v1';
 
 export interface Stats {
   gamesPlayed: number;
@@ -71,6 +72,22 @@ export const loadStats = () => read<Stats>(STATS_KEY, EMPTY_STATS);
 export const saveStats = (s: Stats) => write(STATS_KEY, s);
 export const loadSettings = () => read<Settings>(SETTINGS_KEY, DEFAULT_SETTINGS);
 export const saveSettings = (s: Settings) => write(SETTINGS_KEY, s);
+
+/** Per-game UI choices that live outside the engine state, so undo and resume leave them alone. */
+export interface UiState {
+  gameKey: string;
+  handOrder: number[];
+  targetHandId: string | null;
+}
+
+export const gameKeyOf = (g: GameState) => `${g.seed}-${g.gameNo}`;
+export const emptyUi = (gameKey: string): UiState => ({ gameKey, handOrder: [], targetHandId: null });
+export function loadUi(game: GameState | null): UiState {
+  const key = game ? gameKeyOf(game) : '';
+  const saved = read<UiState>(UI_KEY, emptyUi(key));
+  return saved.gameKey === key ? saved : emptyUi(key);
+}
+export const saveUi = (u: UiState) => write(UI_KEY, u);
 
 /** Records a finished game once (keyed by seed + game number so reloads don't double count). */
 export function recordResult(stats: Stats, game: GameState, gameKey: string): Stats {

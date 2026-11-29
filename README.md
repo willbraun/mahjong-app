@@ -6,12 +6,14 @@ A browser game of American Mahjong against three computer opponents, built with 
 
 - Full 152-tile set with jokers and flowers, and East (the dealer) starts with 14 tiles.
 - The full Charleston: the first pass, an optional second pass with a stop vote, blind passes, and the courtesy pass.
-- Calling discards for pung, kong, quint or Mahjong, with priority rules.
+- Calling discards for pung, kong, quint or Mahjong, with priority rules. You can call any discard you hold a matching tile for, not only the ones the computer would.
 - Joker exchange from any exposure, dead hand detection, and wall games.
 - Scoring and payouts: the discarder pays double, self-picks pay double, and jokerless hands score double.
 - An original, NMJL-style practice card. It is not the official NMJL card, which is copyrighted.
 - Helpers:
   - The closest hands on the card, with the tiles you still need.
+  - Pick a hand from the card with "Play this hand" and keep it in the sidebar all game.
+  - Rearrange your tiles by dragging them (mouse or touch), with a Sort button.
   - Undo for your last discard.
   - A rules and tutorial page.
   - Stats.
@@ -36,7 +38,7 @@ npm run lint    # oxlint
   - `matcher.ts`: works out how close a hand is to each card hand, and validates Mahjong.
   - `game.ts`: the game state machine.
   - `ai.ts`: the easy computer opponent.
-- `src/components/`: tiles, card patterns, suggestions and dialogs.
+- `src/components/`: tiles, the draggable hand row, card patterns, suggestions, the pinned target hand and dialogs.
 - `src/App.tsx`: the table UI and bot pacing. `src/storage.ts` handles saves, stats and settings. `src/sound.ts` makes the sound effects with Web Audio.
 
 ### Card format
